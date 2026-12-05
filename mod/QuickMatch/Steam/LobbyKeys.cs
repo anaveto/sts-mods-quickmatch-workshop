@@ -65,6 +65,10 @@ internal static class LobbyKeys
     // player voted out of the run before joining it; a lobby without it is checked once connected.
     public const string ResumeHost = "qm_rhost";
 
+    // One key per player of the saved run (this prefix and the player's Steam ID), so a player who has no save and no
+    // run record, such as a phone player who presses Join, finds the run by searching for its own key.
+    public const string ResumeSeat = "qm_rseat_";
+
     // (0, false) when unknown.
     public static (int Size, bool Any) ParseSize(string? text) =>
         text == SizeAny ? (MatchPolicy.AnySizeMax, true) : (ParseInRange(text, 2, 4, 0), false);

@@ -118,6 +118,25 @@ internal static class LobbySearch
         return found.OrderByDescending(id => LobbyLinks.OffersSockets(id) == true).ToList();
     }
 
+    // Lobbies in which a host has reopened a saved run that lists this player, with each run's key.
+    public static async Task<List<(ulong Lobby, string Key)>> FindSeatAsync(ulong player, CancellationToken ct)
+    {
+        LobbyQuery query = ResumeLobby.SeatQuery(player, QuickMatchLobby.CompatKey.Local().Version);
+        var listings = await RequestAsync(query, ct) ?? [];
+        var found = new List<(ulong Lobby, string Key)>();
+        foreach (LobbyListing listing in listings)
+        {
+            if (ResumeLobby.Read(listing) is not { } route || listing.Data.GetValueOrDefault(LobbyKeys.ResumeKey) is not { Length: > 0 } key)
+            {
+                continue;
+            }
+            LobbyLinks.Remember(listing.Id, route.OffersSockets);
+            found.Add((listing.Id, key));
+        }
+        MainFile.Logger.Info($"seat search -> {found.Count} result(s){(found.Count > 0 ? ": " + string.Join(", ", found.Select(f => $"{f.Lobby} key={f.Key}")) : "")}");
+        return found;
+    }
+
     // Null on error or timeout.
     private static async Task<IReadOnlyList<LobbyListing>?> RequestAsync(LobbyQuery query, CancellationToken ct)
     {

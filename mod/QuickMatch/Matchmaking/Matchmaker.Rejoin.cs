@@ -249,6 +249,13 @@ internal static partial class Matchmaker
                 bool voice = LobbyBackend.Current.GetData(lobbyId, LobbyKeys.Voice) == LobbyKeys.VoiceOn;
                 RunRecord.RestoreGuests(key, host, players, voice, guests);
             }
+#if IPHONE
+            else if (record == null)
+            {
+                // Found by its seat: this player has no record of the run yet.
+                RunRecord.RestoreGuests(key, ((NetClientGameService)flow.NetService).HostNetId, players, false, []);
+            }
+#endif
             NMainMenuSubmenuStack stack = Stack() ?? throw new InvalidOperationException("main menu is gone");
             NMultiplayerLoadGameScreen screen = stack.GetSubmenuType<NMultiplayerLoadGameScreen>();
             screen.InitializeAsClient(flow.NetService, result.loadJoinResponse.Value);

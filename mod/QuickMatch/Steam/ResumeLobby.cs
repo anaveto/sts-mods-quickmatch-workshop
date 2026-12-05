@@ -61,6 +61,27 @@ internal static class ResumeLobby
         backend.DeleteData(lobby, Guests);
     }
 
+    public static string Seat(ulong player) => LobbyKeys.ResumeSeat + player.ToString(CultureInfo.InvariantCulture);
+
+    public static void PublishSeats(ILobbyBackend backend, ulong lobby, IEnumerable<ulong> players)
+    {
+        foreach (ulong player in players)
+        {
+            backend.SetData(lobby, Seat(player), "1");
+        }
+    }
+
+    public static LobbyQuery SeatQuery(ulong player, string version) => new(
+        new Dictionary<string, string>
+        {
+            [LobbyKeys.ResumeProto] = LobbyKeys.ResumeProtoValue,
+            [Seat(player)] = "1",
+            [LobbyKeys.Version] = version,
+        },
+        MinFreeSlots: 1,
+        MaxResults: 10,
+        ReadKeys: [LobbyKeys.ResumeKey, LobbyKeys.ResumeHost, LobbyKeys.Link]);
+
     public static LobbyQuery Query(string runKey, string version) => new(
         new Dictionary<string, string>
         {

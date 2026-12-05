@@ -51,6 +51,18 @@ internal static class LinkPolicy
     public static string InviteLink(ulong lobby, ulong host) =>
         string.Create(CultureInfo.InvariantCulture, $"steam://joinlobby/{SteamAppId}/{lobby}/{host}");
 
+    // The lobby of an invite link to this game, as InviteLink writes it; null for any other text.
+    public static ulong? ParseInviteLink(string? text)
+    {
+        string prefix = string.Create(CultureInfo.InvariantCulture, $"steam://joinlobby/{SteamAppId}/");
+        if (text?.Trim() is not { } link || !link.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            return null;
+        }
+        string id = link[prefix.Length..].Split('/')[0];
+        return ulong.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out ulong lobby) && lobby != 0 ? lobby : null;
+    }
+
     // The handshake lists mods as "<id>-<version>".
     public static string? QuickMatchRelease(IEnumerable<string>? otherMods, IEnumerable<string>? gameplayMods, string modId)
     {

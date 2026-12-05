@@ -186,6 +186,9 @@ internal static partial class Regroup
         }
         stack.Push(screen);
         QuickMatchLobby.PublishResume(lobby, key);
+#if IPHONE
+        ResumeLobby.PublishSeats(LobbyBackend.Current, lobby, run.Players.Select(p => p.NetId));
+#endif
     }
 
     private static readonly System.Reflection.FieldInfo? ConnectingPlayers =

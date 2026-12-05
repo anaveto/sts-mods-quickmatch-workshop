@@ -140,6 +140,27 @@ public class ChatTransportTests
         Assert.Empty((await backend.SearchAsync(ResumeLobby.Query(runKey, version), default))!);
     }
 
+    [Fact]
+    public async Task APlayerWithNoRecordFindsTheSavedRunByItsSeatAndJoins()
+    {
+        const string version = "v0.113.1";
+        const string runKey = "test-run";
+        Session host = Session.Hosting();
+        Assert.True(ResumeLobby.Publish(host.HostBackend, host.Lobby, runKey, version, LobbyKeys.LinkChat));
+        ResumeLobby.PublishSeats(host.HostBackend, host.Lobby, [HostId, ClientId]);
+
+        var (phone, _, backend) = host.NewClient(ClientId);
+        Assert.Empty((await backend.SearchAsync(ResumeLobby.SeatQuery(OtherClientId, version), default))!);
+        Assert.Empty((await backend.SearchAsync(ResumeLobby.SeatQuery(ClientId, "v0.113.0"), default))!);
+        LobbyListing listing = Assert.Single((await backend.SearchAsync(ResumeLobby.SeatQuery(ClientId, version), default))!);
+        Assert.Equal(host.Lobby, listing.Id);
+        Assert.Equal(runKey, listing.Data[LobbyKeys.ResumeKey]);
+        Assert.False(Assert.IsType<(ulong Host, bool OffersSockets)>(ResumeLobby.Read(listing)).OffersSockets);
+
+        Assert.Null(host.Connect(phone));
+        Assert.Equal(host.Lobby, phone.Lobby);
+    }
+
     private static byte[] Message(int index, int size = 40)
     {
         var bytes = new byte[size];

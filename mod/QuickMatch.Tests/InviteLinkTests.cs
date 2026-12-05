@@ -32,6 +32,27 @@ public class InviteLinkTests
         Assert.Equal("steam://joinlobby/2868840/109775242500000077/76561198000000001", LinkPolicy.InviteLink(109775242500000077, 76561198000000001));
     }
 
+    [Fact]
+    public void AnInviteLinkGivesBackItsLobby()
+    {
+        Assert.Equal(109775242500000077UL, LinkPolicy.ParseInviteLink(" " + LinkPolicy.InviteLink(109775242500000077, 76561198000000001) + "\n"));
+        Assert.Equal(109775242500000077UL, LinkPolicy.ParseInviteLink("steam://joinlobby/2868840/109775242500000077"));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("hello")]
+    [InlineData("steam://joinlobby/646570/109775242500000077/76561198000000001")]
+    [InlineData("steam://joinlobby/2868840/0/76561198000000001")]
+    [InlineData("steam://joinlobby/2868840/-5/76561198000000001")]
+    [InlineData("steam://joinlobby/2868840/abc/76561198000000001")]
+    [InlineData("see steam://joinlobby/2868840/109775242500000077/76561198000000001")]
+    public void OtherTextIsNoInviteLink(string? text)
+    {
+        Assert.Null(LinkPolicy.ParseInviteLink(text));
+    }
+
     [Theory]
     [InlineData(null, null, true, nameof(PeerAdmission.Guest))]
     [InlineData("BetterMaps-v1", "QuickMatchPlus-v1", true, nameof(PeerAdmission.Guest))]

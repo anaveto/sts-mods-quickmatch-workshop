@@ -100,6 +100,7 @@ internal static class LocSetup
         { "QUICKMATCH.LINK.copied", "Link Copied" },
         { "QUICKMATCH.LINK.title", "Quick Match" },
         { "QUICKMATCH.LINK.failed", "Could not join that group. It may be full or already playing." },
+        { "QUICKMATCH.PHONE.join_none", "No saved run of yours is open. For a new run, copy the host's invite link, then press Join again." },
         { "QUICKMATCH.LINK.other_release", "That group uses a different Quick Match version. Update Quick Match to play together." },
         { "QUICKMATCH.LINK.other_game", "That group has a different game version or different gameplay mods." },
         { "QUICKMATCH.LINK.mode_locked", "That group plays a game mode you have not unlocked yet." },

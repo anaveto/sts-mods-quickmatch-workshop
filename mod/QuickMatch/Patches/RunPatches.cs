@@ -91,6 +91,14 @@ public static class RunPatches
         {
             if (Regroup.SavedQuickMatchKey(run) is not { } key)
             {
+#if IPHONE
+                if (Regroup.PhoneSavedRunKey(run) is { } savedKey)
+                {
+                    MainFile.Logger.Info($"loaded run key={savedKey} reopens as a resume lobby: a phone has no Steam host");
+                    TaskHelper.RunSafely(Regroup.HostPhoneSavedRunAsync(run, savedKey));
+                    return false;
+                }
+#endif
                 MainFile.Logger.Info($"loaded run key={RunRecord.KeyOf(run)} is not our quick-match run; vanilla host");
                 return true;
             }

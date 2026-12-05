@@ -1,5 +1,4 @@
 using Godot;
-using MegaCrit.Sts2.Core.Nodes.Screens.CharacterSelect;
 using QuickMatch.Localization;
 using QuickMatch.Matchmaking;
 
@@ -9,7 +8,7 @@ internal static class SavedInviteButton
 {
     private const string NodeName = "QuickMatchSavedInvite";
 
-    public static void Add(NMultiplayerLoadGameScreen screen, ulong lobby, ulong host)
+    public static void Add(Control screen, ulong lobby, ulong host)
     {
         if (!GodotObject.IsInstanceValid(screen))
         {
